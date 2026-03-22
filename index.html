@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Sides of the Story</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+    <style>
+        @font-face {
+            font-family: 'DM Sans';
+            src: url('DMSans-Regular.ttf') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'DM Sans';
+            src: url('DMSans-Medium.ttf') format('truetype');
+            font-weight: 500;
+            font-style: normal;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: url('storyreader_bg.png') center center / cover no-repeat fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            color: white;
+        }
+
+        .header {
+            text-align: left;
+            margin-bottom: 60px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .logo {
+            margin-bottom: 20px;
+        }
+
+        .logo img {
+            height: 50px;
+        }
+
+        .tagline {
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 400;
+            font-size: 16px;
+            color: #aaa;
+            letter-spacing: 0.5px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 100px;
+            margin-bottom: 40px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .control-group {
+            flex: 1;
+        }
+
+        .control-label {
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 12px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        select {
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 400;
+            width: 100%;
+            padding: 14px 40px 14px 18px;
+            font-size: 15px;
+            border: 2px solid #444;
+            border-radius: 12px;
+            background: transparent;
+            cursor: pointer;
+            color: white;
+            outline: none;
+            transition: all 0.3s ease;
+            appearance: none;
+            background-image: url('chevron_down.png');
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: auto 10px;
+        }
+
+        select:hover {
+            border-color: #666;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        select:focus {
+            border-color: #888;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        select option {
+            background: #222;
+            color: white;
+        }
+
+        .book-container {
+            width: 100%;
+            max-width: 1000px;
+            position: relative;
+        }
+
+        .book {
+            background: white;
+            display: flex;
+            border-radius: 8px;
+            border: 2px solid #d9d9d9;
+            box-shadow: 
+                0 4px 8px rgba(0,0,0,0.3),
+                0 12px 24px rgba(0,0,0,0.4);
+            position: relative;
+            min-height: 550px;
+            overflow: hidden;
+        }
+
+        .book-page {
+            flex: 1;
+            padding: 50px 45px;
+            position: relative;
+        }
+
+        .book-page.left {
+            border-right: 1px solid #ddd;
+        }
+
+        .book-page.left::before {
+            content: '';
+            position: absolute;
+            left: 35px;
+            top: 30px;
+            bottom: 30px;
+            width: 1px;
+            background: linear-gradient(to bottom, 
+                transparent, 
+                rgba(0,0,0,0.1) 10%, 
+                rgba(0,0,0,0.1) 90%, 
+                transparent
+            );
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .book-title {
+            font-size: 22px;
+            margin-bottom: 6px;
+            color: #222;
+            font-weight: normal;
+        }
+
+        .perspective-subtitle {
+            font-size: 12px;
+            color: #888;
+            font-style: italic;
+        }
+
+        .page-label {
+            position: absolute;
+            top: 20px;
+            font-size: 11px;
+            color: #999;
+        }
+
+        .book-page.left .page-label {
+            right: 45px;
+        }
+
+        .book-page.right .page-label {
+            right: 45px;
+        }
+
+        .story-text {
+            font-size: 15px;
+            line-height: 1.75;
+            color: #333;
+            text-align: justify;
+        }
+
+        .story-text p {
+            margin-bottom: 18px;
+        }
+
+        .story-text.left-page p:first-of-type::first-letter {
+            font-size: 52px;
+            line-height: 1;
+            float: left;
+            margin: 0 6px 0 0;
+            color: #444;
+            font-weight: normal;
+        }
+
+        .animation-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(26, 10, 10, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .animation-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .lottie-container {
+            width: 300px;
+            height: 300px;
+        }
+
+        @media (max-width: 968px) {
+            .controls {
+                flex-direction: column;
+                gap: 24px;
+            }
+
+            .book {
+                flex-direction: column;
+            }
+
+            .book-page.left {
+                border-right: none;
+                border-bottom: 1px solid #ddd;
+            }
+
+            .book-page {
+                padding: 35px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <img src="story_logo.png" alt="All Sides of the Story">
+        </div>
+        <div class="tagline">Read a book from the POV of any character in it:</div>
+    </div>
+
+    <div class="controls">
+        <div class="control-group">
+            <div class="control-label">THE BOOK</div>
+            <select id="bookSelect">
+                <option value="gatsby">The Great Gatsby</option>
+                <option value="pride">Pride and Prejudice</option>
+                <option value="alice">Alice's Adventures in Wonderland</option>
+                <option value="holmes">A Study in Scarlet</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <div class="control-label">THE CHARACTER</div>
+            <select id="characterSelect">
+                <option value="nick">Nick Carraway</option>
+                <option value="gatsby">Jay Gatsby</option>
+                <option value="daisy">Daisy Buchanan</option>
+                <option value="tom">Tom Buchanan</option>
+                <option value="jordan">Jordan Baker</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="book-container">
+        <div class="book">
+            <div class="book-page left">
+                <div class="page-label">Page 1</div>
+                <div class="page-header">
+                    <div class="book-title">The Great Gatsby</div>
+                    <div class="perspective-subtitle">Through the eyes of <span id="perspectiveName1">Nick Carraway</span></div>
+                </div>
+                <div class="story-text left-page" id="storyTextLeft"></div>
+            </div>
+            <div class="book-page right">
+                <div class="page-label">Page 2</div>
+                <div class="story-text" id="storyTextRight"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="animation-overlay" id="animationOverlay">
+        <div class="lottie-container" id="lottieContainer"></div>
+    </div>
+
+    <script>
+        const books = {
+            gatsby: {
+                title: "The Great Gatsby",
+                characters: {
+                    nick: {
+                        name: "Nick Carraway",
+                        text: `In my younger and more vulnerable years, I came to New York seeking something I couldn't quite name. I rented a small house in West Egg, that curious community of new wealth, where I found myself neighbor to the most extraordinary man I would ever meet.
+
+                His name was Gatsby, and his mansion blazed with light every Saturday night. I watched the cars arrive, the laughter spill across manicured lawns, the music drift across the bay. Yet I never saw him among his own guests. He remained apart, a silhouette against his own revelry.
+
+                When I finally met him, I was struck by his smile—one of those rare smiles with eternal reassurance in it. He called me "old sport" and I felt chosen somehow. Only later would I understand what he wanted from me, and why my cottage beside his palace mattered more than all the champagne-soaked nights combined. I was the cousin of Daisy Buchanan, and that simple fact made me invaluable to a man reaching toward a green light across the water.
+
+                The first time I ventured into his world, I was struck by the sheer extravagance of it all. The orchestra played on, champagne flowed freely, and strangers danced with abandon under the stars. Yet Gatsby himself remained an enigma, watching from the shadows, waiting for something—or someone—who never seemed to arrive.
+
+                I found myself drawn into his confidence, though I couldn't say exactly when it happened. Perhaps it was the way he looked at me with such earnest hope, or the vulnerability I glimpsed beneath his carefully constructed persona. He told me about Daisy, about the love he'd carried like a torch through five long years. He spoke of her as if she were a dream made flesh, a golden girl forever suspended in that perfect moment before everything fell apart.
+
+                As the summer wore on, I became both witness and accomplice to his grand scheme. I watched him transform my humble cottage into a palace of flowers for their reunion. I saw the joy and terror in his eyes when she finally arrived. And I understood, perhaps for the first time, the desperate hope of a man who believed he could recreate the past, who thought that with enough money and determination, he could turn back the clock and reclaim what he'd lost.
+
+                But I also saw the cracks in his dream. I saw how Daisy faltered when confronted with the reality of what Gatsby had become. I watched Tom circle like a predator, sensing weakness. And I knew, with a terrible certainty, that this story could only end one way.`
+                    },
+                    gatsby: {
+                        name: "Jay Gatsby",
+                text: `Five years I have waited. Five years of building, acquiring, becoming someone worthy of her. The house, the parties, the carefully constructed legend of Jay Gatsby—all of it designed to draw her across the bay, to make her see what I have become.
+
+                When I bought this mansion, I chose it for one reason: the green light at the end of her dock, visible from my lawn. Every night I stood there, reaching toward it, toward her, toward the past I believed I could reclaim.
+
+                Then Nick Carraway moved into the cottage next door. Daisy's cousin. Providence had delivered exactly what I needed. I cultivated his friendship carefully, though I genuinely grew fond of him. He had integrity, something rare in my world of beautiful shirts and orchestrated grandeur. Through him, I would orchestrate the reunion I had dreamed of for half a decade. She would come to his cottage for tea, and I would be waiting. Just as I have always been waiting.
+
+                The day she arrived, I thought my heart would burst from my chest. Five years of preparation, of building this empire of wealth and influence, all culminating in this single afternoon. I had rehearsed every word, planned every detail, yet when I saw her again, all my carefully constructed confidence crumbled. I was once again the young officer who had nothing to offer but love.
+
+                But I am not that boy anymore. I have made myself into something she can be proud of. I have conquered New York, amassed a fortune, become the kind of man who belongs in her world. Yet when she looked at me with those eyes—those same eyes that haunted my dreams—I wondered if any of it mattered. Did she see Jay Gatsby, the mysterious millionaire? Or could she still see Jimmy Gatz, the poor boy who loved her beyond reason?
+
+                Every party, every extravagant gesture, every beautiful thing I've acquired—all of it was a message sent across the bay. "Look at what I've become," I wanted to say. "Look at what I've done for you." But now, standing before her, I realized that perhaps she never received those messages. Perhaps she never stood at her window, searching for me in the darkness as I searched for her.
+
+                Still, I must believe. I must believe that the past can be recreated, that time can bend to the will of those who want it badly enough. I must believe that Daisy will leave Tom, that she will choose love over comfort, passion over security. Because without that belief, what have these five years been? What is Jay Gatsby without his dream?`
+                    },
+                    daisy: {
+                        name: "Daisy Buchanan",
+                text: `My voice carries across rooms, across water, across years. They say it's full of money, and perhaps they're right. I have learned to fill it with everything except truth.
+
+                When Nick told me his neighbor wanted to see me, my heart recognized the name before my mind could catch up. Gatsby. Jay Gatsby. The young officer I had loved in Louisville, the one who left and never came back. Or so I thought.
+
+                Tom doesn't know. Tom knows nothing about the girl I was before I became his wife, before I learned that being beautiful and charming meant never having to be real. But that afternoon at Nick's cottage, when I saw him again, the past crashed into the present like a wave. He had built all of this—the mansion, the parties, the wealth—for me. The realization was intoxicating and terrible. He wanted something from me I could no longer give: the girl from five years ago, the one who believed love conquered all.
+
+                I remember that girl. She wore white and laughed easily and thought that love was enough. She didn't understand that the world runs on money and position, that romance is a luxury afforded only to those who can pay for it. Jay—or Gatsby, as he calls himself now—he still believes in that girl. He looks at me as if she's still here, buried somewhere beneath the cynicism and careful smiles.
+
+                Part of me wants to be her again. When Gatsby shows me his beautiful shirts, when he looks at me with such desperate hope, I feel something stir that I thought I'd buried long ago. But then I think of my daughter, of my position, of everything I would lose. Tom may be a brute, but he's a known quantity. He's safe, in his way. Gatsby offers nothing but beautiful dreams and uncertain futures.
+
+                I am caught between two worlds now—the practical one I've built with Tom, and the romantic one Gatsby is offering. Every time I cross the bay to his mansion, I feel like I'm stepping into a fairy tale. But fairy tales aren't real, and I learned that lesson once before, when Jay left and never wrote, when I waited and waited until Tom came along with his money and his certainty.
+
+                They both want to possess me, in their different ways. Tom wants a beautiful wife to display, a prize to show he's won. Gatsby wants the girl from his memories, frozen in amber, unchanged by time or experience. Neither one sees me—Daisy, the real person, tired of playing roles, tired of being a symbol of something I never was.`
+                    },
+                    tom: {
+                        name: "Tom Buchanan",
+                text: `I have always been able to spot weakness, pretension, and social climbing from a mile away. This Gatsby fellow, with his garish mansion and nouveau riche parties, represents everything wrong with modern America. He's trying to buy his way into society, and fools like my wife's cousin seem impressed by the spectacle.
+
+                When Daisy started acting strange, her voice higher and more brittle than usual, I knew something was wrong. I made inquiries. Gatsby's money was new, likely dirty—bootlegging, I'd wager. His Oxford claims were exaggerated at best. He was nothing but a con man in a pink suit.
+
+                The worst part was seeing Daisy fall for his romantic nonsense. I may have my diversions, but Daisy is mine. She belongs to my world, my class, my life. Gatsby could throw all the parties he wanted, fill his house with celebrities and champagne, but he would never be one of us. He didn't understand that some doors remain closed no matter how much money you throw at them. And Daisy, for all her flirtations and foolish nostalgia, would ultimately choose what she knows: security, status, and me.
+
+                I've worked hard to build this life, to maintain the position my family has held for generations. People like Gatsby—new money, questionable backgrounds—they threaten everything we've built. They think they can simply buy their way into our world, that a few years of wealth can erase their common origins. But breeding shows. Class shows. And Gatsby, for all his affected mannerisms and expensive possessions, will always be the poor boy playing dress-up.
+
+                When I confronted him at the Plaza, I saw his facade crack. I asked him about his Oxford days, about his family, about the source of his fortune. He stammered and deflected, and I knew I had him. Men like me are born to win these confrontations. We don't need to raise our voices or make scenes. We simply state facts, remind everyone of the natural order, and watch pretenders crumble.
+
+                Daisy tried to play both sides, as she always does. She wants the romance Gatsby offers while keeping the security I provide. But in the end, she's practical. She knows which side her bread is buttered on. She knows that five years of parties and pink suits can't compete with generations of breeding and old money.
+
+                I won't let some bootlegger destroy what I've built. Daisy is mine, this life is mine, and Gatsby is just a temporary disturbance. Men like him always overreach, always push too far. And when they fall—and they always fall—men like me are there to pick up the pieces and restore order.`
+                    },
+                    jordan: {
+                        name: "Jordan Baker",
+                text: `I've always preferred to observe rather than participate in other people's dramas, maintaining the same cool detachment I bring to the golf course. But even I found myself drawn into the peculiar triangle between Gatsby, Daisy, and Tom.
+
+                I had known the truth longer than Nick. Daisy told me about Gatsby years ago, about the young officer she loved in Louisville before Tom's wealth and name swept her into marriage. When Gatsby bought his mansion across the bay, I recognized it for what it was: an elaborate stage set for winning her back.
+
+                Nick was so earnest about it all, so invested in Gatsby's romantic quest. I tried to warn him that people like Daisy and Tom destroy things and retreat into their money, but he didn't want to hear it. He still believed in noble gestures and true love. I had learned long ago that the only person you can rely on is yourself, and even that requires careful management. I bent the rules when necessary, kept my balance, and watched as Gatsby's dream collided with the Buchanans' careless reality.
+
+                I've made a career out of reading situations, knowing when to play it safe and when to take risks. That's how I've survived in this world—by staying alert, by never getting too attached, by always having an exit strategy. Daisy used to have that instinct too, before she let herself get trapped between two men who saw her as a prize rather than a person.
+
+                Watching Gatsby pursue his impossible dream was like watching someone drive toward a cliff in slow motion. You could see the disaster coming, but there was something magnificent about his refusal to acknowledge reality. He believed so completely in his ability to recreate the past that he couldn't see how the present had changed everything.
+
+                Tom, meanwhile, played his usual brutish games, asserting his ownership over Daisy while carrying on his own affairs. The hypocrisy was stunning, but then again, men like Tom never see their own double standards. They make the rules and break them as they please, confident that their money and position will shield them from consequences.
+
+                And Daisy—poor, trapped Daisy—oscillated between her two suitors like a pendulum, unable to commit to either path. She wanted Gatsby's romance but Tom's security, Gatsby's devotion but Tom's carelessness. She wanted to be the girl she was and the woman she'd become, not understanding that you can't be both.
+
+                Nick watched it all with such disappointment, as if he'd expected better from people who never pretended to be anything other than what they were. That was his mistake—believing in the possibility of nobility in a world built on selfishness and transaction. I could have told him how it would end, but some lessons you have to learn yourself.`
+                    }
+                }
+            },
+            pride: {
+                title: "Pride and Prejudice",
+                characters: {
+                    elizabeth: {
+                        name: "Elizabeth Bennet",
+                        text: `It is a truth universally acknowledged that a young woman in possession of wit and spirit must be subject to the opinions of everyone around her. Yet I have never been one to bow to expectation.
+
+When Mr. Darcy first arrived in Hertfordshire, I thought him the proudest, most disagreeable man I had ever encountered. His refusal to dance, his contemptuous dismissal of our company, his declaration that I was "tolerable, but not handsome enough to tempt" him—all of it confirmed my initial assessment. I delighted in disliking him.
+
+Mr. Wickham's arrival provided what I believed was confirmation of Darcy's character. Here was a gentleman wronged by Darcy's pride and cruelty, denied the living he deserved. I listened eagerly to his tales, my prejudice finding comfortable validation. How satisfying it was to have my opinions confirmed, to know I had judged correctly from the start.
+
+Yet life has a way of humbling us when we most deserve it. Darcy's letter, that painful, revelatory letter, forced me to examine my own pride—for yes, I had pride aplenty, though I called it discernment. I had prided myself on my ability to read character, yet I had been deceived by surface charm and blinded by wounded vanity.
+
+The visit to Pemberley changed everything. Seeing Darcy in his own home, hearing his housekeeper speak of him with genuine affection, watching him treat my aunt and uncle with respect despite their trade connections—I began to see the man behind my prejudiced assumptions. And when Lydia's disgrace came, when my family's shame seemed complete, he acted where he had no obligation. He saved us not for glory, but from genuine regard for me.
+
+I had been so certain of my judgments, so confident in my first impressions. Mr. Darcy taught me that pride wears many disguises, and that sometimes our strongest opinions deserve the most scrutiny. In humbling my pride, I found something far more valuable: a partner worthy of my respect, and a love I had been too proud to recognize.`
+                    },
+                    darcy: {
+                        name: "Mr. Darcy",
+                        text: `I have never been comfortable in society. My wealth and position have insulated me from the need to cultivate the art of pleasing strangers, and I confess I have not regretted this failing—until I met her.
+
+Elizabeth Bennet was unlike any woman of my acquaintance. Where others simpered and flattered, she challenged. Where others sought my approval, she seemed entirely indifferent to it. At the Meryton assembly, I dismissed her as tolerable at best. I was a fool.
+
+My pride told me that a woman of her connections could never be a suitable match for a man of my station. I fought against my growing attachment with every rational argument at my disposal. Yet reason proved powerless against the liveliness of her mind, the archness of her manner, the intelligence sparkling in her fine eyes.
+
+When I proposed at Hunsford, I believed I was making a generous offer despite her inferior connections. I expected gratitude, perhaps even joy. Instead, she delivered a rejection that cut to the core of every fault I possessed. She called me ungentlemanlike, accused me of pride and selfishness, held me responsible for Wickham's misfortunes and for separating Bingley from her sister.
+
+Her words haunted me. I, who had always acted with propriety and duty, was found wanting in the eyes of the woman I loved. I wrote her that letter not to change her mind, but to defend my honor. Yet in explaining my actions regarding Wickham and Jane, I was forced to examine my own motivations. Had I acted from duty, or from pride? Had I protected Bingley, or merely imposed my own judgment upon his happiness?
+
+Pemberley brought her back to me when I had least expected it. Seeing her there, I was determined to show her the man I had become, or perhaps the man I had always been beneath the proud exterior. When her sister's disgrace threatened her family, I acted not from duty or pride, but from love. I wanted to ease her pain, to protect her even if she never knew it was my doing.
+
+Elizabeth Bennet taught me that true nobility lies not in birth or wealth, but in character. In loving her, I learned to see beyond my pride.`
+                    },
+                    jane: {
+                        name: "Jane Bennet",
+                        text: `I have always believed in seeing the best in people. Perhaps I am too trusting, as Lizzy often tells me, but I cannot help but think that most people act with good intentions, even when circumstances prove unfortunate.
+
+When Mr. Bingley came to Netherfield, I did not allow myself to hope, despite my mother's certainty that he was destined for one of her daughters. Yet his attentions were so marked, his manner so warm and sincere, that even my cautious heart began to believe in the possibility of happiness.
+
+Then he left, without warning, without explanation. Miss Bingley's letter said he would not return, that his affections were engaged elsewhere. I could not believe he would be so inconstant, yet what other explanation could there be? Perhaps I had misread his regard. Perhaps I had allowed my own feelings to color my perception of his.
+
+In London, I called on Miss Bingley, hoping for news of her brother, hoping for some sign that I had not been entirely mistaken in his character. Her coldness was answer enough. If Mr. Bingley had truly cared for me, would he not have called? Would he not have at least sent a message?
+
+I tried to accept that his affections had been merely amiable, not particular. I tried to believe that no deliberate wrong had been done. But my heart knew what my mind refused to accept: that I had loved him, and that he had cared for me too.
+
+When he returned to Netherfield, when he called at Longbourn with the same warmth as before, I barely dared to hope. Had I been wrong about his departure? Had circumstances, not choice, kept him away? When he finally proposed, I learned the truth: that his friend had persuaded him that my feelings were not engaged, that he had been prevented from returning by those who thought they knew better.
+
+I still choose to see the best in people, but Lizzy was right—sometimes trust must be tempered with discernment. Mr. Bingley's love proved true, but not everyone who smiles means well. Some lessons can only be learned through pain, and I am grateful that my pain led to lasting happiness.`
+                    },
+                    wickham: {
+                        name: "Mr. Wickham",
+                        text: `I have always possessed a talent for making myself agreeable. It is a gift, really—the ability to read what people wish to see and to present exactly that image. Society rewards charm, and I have never been one to refuse a reward.
+
+Darcy and I grew up together, but we were never equals, not truly. He was the heir, I was the steward's son. He had everything handed to him; I had to cultivate every advantage. When his father died and Darcy denied me the living I was promised, I resolved to take what I could from a world that owed me more than it was willing to give.
+
+Elizabeth Bennet was clever, but not so clever that she couldn't be charmed. I told her my tale of woe, painting Darcy as the villain and myself as the injured party. She wanted to believe it—her pride had been wounded by Darcy's slight, and I offered her the justification she craved. People always believe what confirms their existing prejudices.
+
+Lydia was easier still—young, foolish, desperate for adventure. I never intended to marry her. Why would I shackle myself to a girl with no fortune when I might yet make an advantageous match? But Darcy found us, and Darcy, with his insufferable nobility, paid my debts and purchased my compliance.
+
+Now I am married to a silly girl, trapped in a modest living, my dreams of advancement buried beneath Darcy's charity. They call him honorable, and perhaps he is. But honor is a luxury of the wealthy. Those of us born without fortune must make our own way, and if that way is paved with charm and opportunism, well—we use the weapons we have.
+
+I am not proud of what I have become, but neither am I ashamed. I played the hand I was dealt, and if I played it poorly, at least I played with style. Some men are born to greatness; others must cultivate the appearance of it. I chose the latter, and I would choose it again.`
+                    },
+                    mrbennet: {
+                        name: "Mr. Bennet",
+                        text: `I married for beauty and vivacity, and I have paid for that mistake every day of my married life. Mrs. Bennet's charms faded quickly, but her silliness proved eternal. I retreated to my library, finding solace in books and in the company of my second daughter, the only one of my children who inherited my wit.
+
+When Mr. Collins arrived with his obsequious manners and his patroness Lady Catherine, I saw immediately what my wife could not: that he was a fool. Yet I allowed Elizabeth to refuse him, knowing it would secure her happiness at the cost of Longbourn's future. Perhaps that was selfish. Perhaps I should have pressed her to accept for her sisters' sake. But I could not bear to see my Lizzy shackled to such a man.
+
+Lydia's elopement forced me to confront the consequences of my negligence. I had laughed at my wife's follies, indulged my younger daughters' wildness, retreated into sardonic detachment while my family descended into chaos. When Lydia ran away with Wickham, I finally saw the cost of my inaction.
+
+I searched for her, knowing even as I did so that I had failed her long before she climbed into that carriage. A father should guide his daughters, protect them, prepare them for the world's dangers. Instead, I had mocked my wife and ignored my children, finding amusement in their absurdities rather than correcting them.
+
+Elizabeth's marriage to Darcy was the happiest surprise of my life—not because of his wealth, though that certainly secured her future, but because I saw in him a man who valued her mind as much as her beauty. He would never treat her with the contemptuous indulgence I had shown my own wife.
+
+I have learned, too late, that intelligence without responsibility is mere cleverness, and that mockery is not the same as wisdom. My children deserved better than a father who found them amusing. Elizabeth succeeded despite my example, not because of it, and for that I am both grateful and ashamed.`
+                    }
+                }
+            },
+            alice: {
+                title: "Alice's Adventures in Wonderland",
+                characters: {
+                    alice: {
+                        name: "Alice",
+                        text: `I was beginning to get very tired of sitting by my sister on the bank when the White Rabbit ran past. A rabbit with a pocket watch! How curious. I followed him down the rabbit hole without thinking, and found myself falling, falling, falling into a world that made no sense whatsoever.
+
+Nothing in Wonderland followed proper rules. I grew tall, I grew small, I met a caterpillar who asked impossible questions and a cat who appeared and disappeared at will. Everyone spoke in riddles and nonsense, yet they all seemed to expect me to understand perfectly.
+
+The worst part was not knowing who I was. One moment I was growing too large for the room, the next I was swimming in my own tears. How could I explain myself when I didn't properly exist? "Who are YOU?" the Caterpillar demanded, and I had no answer. I had changed so many times since waking that morning that I wasn't sure I was myself anymore.
+
+Everyone in Wonderland seemed quite mad. The March Hare and the Hatter had tea parties that made no sense, asking riddles without answers. The Duchess's baby turned into a pig. The Queen wanted to behead everyone for the slightest offense. And through it all, the Cheshire Cat grinned and philosophized, telling me we were all mad here.
+
+Perhaps I was mad too. Perhaps I had always been mad and just hadn't noticed. The rules I thought I knew—about gravity, about logic, about politeness—none of them applied here. When I tried to apply them, I only became more confused. Yet I kept trying to make sense of it all, to impose order on chaos, to remember the lessons I had learned above ground.
+
+The trial of the Knave of Hearts was the final absurdity. No evidence, no logic, just the Queen's fury and everyone's willingness to pretend it made sense. When they tried to make me small again, when they asked me to bow to their nonsense, I finally found my voice: "You're nothing but a pack of cards!"
+
+And just like that, I woke up. Was it a dream? Of course it was. But then, what is reality but a dream we all agree to share? Wonderland taught me that even the most sensible person can find themselves in situations that make no sense, and that sometimes the only sane response to madness is to assert your own truth, no matter how small you may feel.`
+                    },
+                    madhatter: {
+                        name: "The Mad Hatter",
+                        text: `Time stopped for me long ago. Or rather, I stopped for Time, which amounts to the same thing. The Queen accused me of murdering the time during my performance, and ever since, Time won't work for me. It's always six o'clock now, always tea-time, and we've no time to wash things between whiles.
+
+I'm not mad, you understand. Well, perhaps I am. The Cheshire Cat says we're all mad here, and he should know—he's mad too. But is it madness to have tea forever, or is it merely an inconvenience? I can't remember what it was like when time moved forward, when six o'clock led to seven and then to eight. This eternal moment is all I know now.
+
+The March Hare and the Dormouse are my companions in this endless tea party. The Dormouse sleeps through most of it, which is perhaps the sanest response to eternal wakefulness. The March Hare is as mad as I am, which is to say, not mad at all—or perhaps entirely mad. We tell stories, pose riddles, move around the table to avoid the dirty cups piling up.
+
+When Alice arrived, she brought with her the smell of moving time, of progression and change. How curious! She aged and grew in moments, while we remained fixed at six o'clock. She wanted answers to riddles, conclusions to stories, sense in our conversation. But sense is what happens when time moves forward, when one thing leads to another. In eternal six o'clock, everything simply is.
+
+She asked why a raven is like a writing desk, expecting an answer. But the beauty of the riddle is that it need not have one. In a world without time, without progression, riddles don't require solutions. They exist purely for their own sake, like us, like this endless tea.
+
+Alice called us mad and left. Perhaps she was right. Or perhaps she was the mad one, expecting time to move, expecting riddles to have answers, expecting the world to make sense. We're all mad here, and that's the sanest thing about Wonderland.`
+                    },
+                    cheshirecat: {
+                        name: "The Cheshire Cat",
+                        text: `I come and go as I please, appearing here, vanishing there, sometimes leaving nothing but my grin behind. It's a useful talent in Wonderland, where permanence is rather frowned upon. Everything here is in flux, you see—except for those poor souls like the Hatter who are stuck in one moment forever.
+
+Alice was delightfully confused when she first arrived. She wanted directions, wanted to know which way to go. But if you don't know where you're going, any road will take you there. She couldn't understand that Wonderland isn't about destinations—it's about the confusion along the way.
+
+I told her we're all mad here, and it's true. The Hatter's mad, the March Hare's mad, I'm mad, she's mad. She protested, of course, but her presence in Wonderland proves it. Sane people don't fall down rabbit holes and grow to enormous sizes and swim in pools of their own tears. Only mad people do such things, and having done them, how can one claim to be sane?
+
+The beauty of being mad is that it frees you from the tyranny of sense. When you're mad, you can be anywhere or nowhere, you can grin without a cat or be a cat without a grin. Logic becomes optional, and possibility becomes infinite. Why should a cat not vanish? Why should a smile not linger? These questions only trouble the sane.
+
+I watch Alice navigate Wonderland with her aboveground logic, trying to impose order on chaos, trying to make sense of senselessness. It's amusing, like watching someone try to sweep water. She'll learn eventually—or she won't. Either way, we'll all still be here, mad as ever, grinning at the cosmic joke of existence.
+
+The Hatter thinks I'm mad, and I think he's mad, and we're both right. That's the secret of Wonderland: everyone is right because nothing makes sense, and nothing makes sense because everyone is right. Alice will figure it out, or she'll wake up and forget. It hardly matters. I'll still be here, grinning.`
+                    },
+                    queenofhearts: {
+                        name: "The Queen of Hearts",
+                        text: `Off with their heads! It's my solution to every problem, and I see no reason to change what works. Someone offends me? Off with their heads! Someone beats me at croquet? Off with their heads! Someone fails to know the way? Off with their heads!
+
+Wonderland is MY kingdom, and everyone in it exists to please me. The cards paint my roses red because I said so. The gardeners tremble before me because I am terrifying. The court holds trials because I decree it, and the verdict is always the same: guilty, off with their heads!
+
+That little girl, Alice, had the audacity to question me. ME! The Queen of Hearts! She wanted to know why and how and what evidence and all sorts of impertinent things. Evidence? EVIDENCE? When I say someone is guilty, they are guilty. My word is law, my fury is justice, my commands are absolute.
+
+The croquet game was a disaster. The hedgehogs kept unrolling themselves, the flamingos wouldn't stay put, and Alice had the nerve to argue about the rules. Rules are whatever I say they are! If I say the game is played with live animals and anyone who objects loses their head, then that's the rule!
+
+The trial of the Knave was perfect justice. He ate my tarts—or someone did—and that was enough for me. Guilty! Off with his head! Alice kept interrupting with her growing and her "that's not proper procedure" and her insufferable logic. Who needs procedure when you have power?
+
+In the end, she called us nothing but a pack of cards. A PACK OF CARDS! The insolence! I ordered her head off immediately, but she just grew larger and larger until she was too big to behead. Then she vanished entirely, probably running away like the coward she was.
+
+Good riddance. Wonderland is better without sensible little girls who question everything. Now, where was I? Ah yes—OFF WITH THEIR HEADS!`
+                    },
+                    whiterabbit: {
+                        name: "The White Rabbit",
+                        text: `I'm late, I'm late, I'm late! I'm always late, terribly late, unforgivably late. The Duchess will have my head—or the Queen will—or both will. Time is always against me, racing ahead while I scramble behind, checking my watch every few moments and finding I've lost even more time in the checking.
+
+I never meant to lead that girl down the rabbit hole. I was rushing to the Duchess, already late, already panicking, and she just followed me. How was I supposed to know she'd drink from bottles and eat from cakes and grow to impossible sizes? That's not my responsibility. I have enough to worry about with my own tardiness.
+
+The Duchess is temperamental, but she's nothing compared to the Queen. The Queen executes people for being late, for being early, for existing in her presence without proper deference. I serve as her herald, announcing guests, managing schedules, and always, always running behind. My life is one long, panic-stricken dash from one appointment to the next.
+
+Alice kept asking me questions—where am I? What's happening? Can you help me? But I'm too late to stop for questions! Too late to explain! Too late for anything except rushing onwards, hoping to arrive before the beheadings begin.
+
+I found my gloves at the trial—that was something, at least. Small victories in an endless race against time. But even at the trial, I was late. I'm always late. That's my curse in Wonderland: to know exactly what time it is, to possess a perfect watch, and still never arrive on time.
+
+They say if you're always late, you should simply adjust your expectations. But you can't adjust the Queen's expectations. You can only run faster, panic harder, and hope that today might be the day you finally arrive on time. It never is. I'm late, I'm late, I'm terribly, terribly late. Always.`
+                    }
+                }
+            },
+            holmes: {
+                title: "A Study in Scarlet",
+                characters: {
+                    watson: {
+                        name: "Dr. John Watson",
+                        text: `Afghanistan ruined my health but sharpened my appreciation for life's peculiarities. When I returned to London, wounded and without purpose, I never imagined I would find my greatest adventure in a chance introduction to an eccentric chemist at Bart's Hospital.
+
+Sherlock Holmes was unlike anyone I had ever encountered. His knowledge was at once profound and bizarrely selective—he could identify 140 types of tobacco ash but knew nothing of the Copernican system. He kept irregular hours, played the violin at odd times, conducted malodorous experiments in our sitting room, and received the strangest visitors at all hours.
+
+Yet when I saw him work, I understood his genius. What seemed like trivial details to me—mud on a boot, ash on a sleeve, a callus on a finger—told him entire stories. He could reconstruct a man's profession, habits, and recent activities from a glance. His mind was like a finely-tuned instrument, and crime was the music he played.
+
+The Brixton Road murder showcased his peculiar talents. Where Lestrade and Gregson saw a mysterious death, Holmes saw a clear narrative written in bloodstains and footprints. He deduced heights, weights, ages, and methods while Scotland Yard blundered about looking for conventional clues.
+
+I confess I served primarily as his audience during that first case. He would explain his deductions with the patience of a professor lecturing a particularly slow student. Yet he never made me feel inferior—merely uneducated in the art of observation. "You see, Watson," he would say, "but you do not observe."
+
+Following Holmes through London's streets, watching him piece together Jefferson Hope's story from scattered evidence, I felt alive for the first time since leaving the war. My wound still ached, but my spirit had found a new campaign. I was no longer a wounded soldier seeking purpose—I was a chronicler of genius, a companion to the world's only consulting detective.
+
+Holmes may be difficult, eccentric, even maddening, but he is never dull. And after Afghanistan, after staring death in the face and surviving, "never dull" is exactly what I needed.`
+                    },
+                    holmes: {
+                        name: "Sherlock Holmes",
+                        text: `The world is full of obvious things which nobody observes. Watson sees, but he does not observe—there is a distinction. Most people look at evidence without truly seeing it, without understanding what it reveals. This is why crime persists, and why I remain employed.
+
+When Watson first arrived at Baker Street, I deduced his military service, his time in Afghanistan, his current financial straits, and his wounded leg within moments of meeting him. He thought it remarkable. It was merely observation applied to the science of deduction.
+
+The Brixton Road case presented several interesting features. A dead man with no wounds but poison in his system, the word "RACHE" written in blood on the wall, and a woman's wedding ring at the scene. Scotland Yard immediately assumed "RACHE" was an incomplete name—Rachel, perhaps. Elementary thinking. Obviously it was the German word for revenge.
+
+Every detail told a story. The footprints in the garden revealed two men, one tall and one short. The cigar ash indicated a Trichinopoly. The tracks suggested a cab had been involved. From these simple facts, I constructed the entire narrative: a tall man seeking revenge, deliberately administering poison, using a cab as his base of operations.
+
+Watson thought my methods mysterious. There is no mystery—only attention to detail and logical deduction. I have trained my mind to notice what others overlook and to connect what others see as unrelated. It is not genius; it is discipline.
+
+The American murders revealed Jefferson Hope's tragic history—a story of love, loss, and methodical revenge spanning decades. He had pursued his quarry across an ocean and extracted his revenge with cold precision. There was something almost admirable in his dedication, though naturally he had to be brought to justice.
+
+Watson will write up these cases, no doubt embellishing them with dramatic flourishes and emotional appeals. He fails to understand that the work itself is the reward, that the puzzle solved is its own satisfaction. I don't require praise or fame—merely interesting problems and cocaine when none present themselves.
+
+Though I confess, having Watson around has proven less tedious than I anticipated. He provides a useful sounding board, and his limitations force me to explain my methods clearly. Every detective should have a Watson—someone to ask the obvious questions and make one's brilliance more apparent by comparison.`
+                    },
+                    hope: {
+                        name: "Jefferson Hope",
+                        text: `They call me a murderer, but I am an executioner. There is a difference. Drebber and Stangerson murdered Lucy—murdered her as surely as if they'd put a bullet in her heart. They took her from me through their cursed Mormon zealotry, forced her into a marriage that killed her spirit first and her body soon after.
+
+I swore over her grave that her murderers would follow her, and I have kept that oath. Twenty years I tracked them, from Salt Lake City to Cleveland, from London to Paris and back again. Twenty years of patient hunting, working as a cab driver, keeping my ear to the ground, waiting for the moment when I could strike.
+
+When I finally found Drebber in London, drunk and alone, I offered him a choice: two pills, one harmless, one deadly. I would take whichever he refused. It was more mercy than he showed Lucy, more choice than she ever had. He chose wrongly, and died. Stangerson I dispatched more directly—he deserved less consideration than Drebber.
+
+I wrote "RACHE" in blood on the wall—revenge in my adoptive German tongue, though I knew the English police would puzzle over it. Let them wonder. Let them know that someone remembered Lucy Ferrier, that someone avenged her.
+
+The detective, Holmes, caught me through careful observation of details I thought too small to matter. Mud from my boots, a print from my wheels, the height of my stride—he pieced together my identity from fragments. I respect that. He's thorough, which is more than I can say for most lawmen.
+
+I don't regret what I've done. Lucy deserved revenge, and I was her instrument. The aneurysm in my heart won't give me long enough to hang anyway—I can feel it swelling, pressing, ready to burst. I accomplished what I set out to do. Lucy is avenged. I can die content, knowing her murderers died first.
+
+They'll call me a villain in the papers. Perhaps I am. But I'm a villain who kept his word, who loved truly, who never forgot. In this world of easy forgetfulness and casual cruelty, surely that counts for something.`
+                    },
+                    lestrade: {
+                        name: "Inspector Lestrade",
+                        text: `I've been with Scotland Yard for twenty years, worked hundreds of cases, and earned my position through solid police work. Then along comes this amateur detective, this consulting detective as he calls himself, and suddenly I'm made to look like a bumbling fool.
+
+The Brixton Road murder had all the hallmarks of a mysterious crime—a dead body, no obvious cause of death, a cryptic message in blood. Gregson and I investigated thoroughly, following proper police procedure. We searched for Rachel, investigated the victim's background, looked for conventional motives.
+
+Holmes walked in, glanced around for five minutes, and declared he had solved it. Solved it! How could he possibly know more than trained detectives who'd spent hours at the scene? He made wild claims about the murderer's height, appearance, and methods based on footprints and cigar ash. It seemed like showmanship to me.
+
+Yet I must admit, grudgingly, that he was right. Jefferson Hope matched Holmes's description exactly. The man had indeed used a cab as his mobile base, had indeed murdered Drebber through poison administered in pill form. Every one of Holmes's unlikely deductions proved accurate.
+
+It galls me to rely on an amateur, but I'm practical enough to recognize results. When Holmes offers assistance, I accept it—not because I think police methods are insufficient, but because extraordinary cases sometimes require extraordinary approaches. And Holmes, for all his arrogance and eccentricity, delivers results.
+
+He has a way of making the complex seem simple, of revealing connections invisible to normal observation. I've learned to pay attention when he speaks, though I'll never tell him that. His ego is insufficiently large already.
+
+The press will credit Holmes with solving the case, and perhaps that's fair. But it was Scotland Yard that made the arrest, Scotland Yard that will prosecute, Scotland Yard that maintains order in London's streets. Holmes may be brilliant, but brilliance alone doesn't keep a city safe. That requires the steady, unglamorous work of professional police. Holmes solves puzzles; we solve crimes. There's a difference, even if the newspapers can't see it.`
+                    }
+                }
+            }
+        };
+const animationData = {"v":"4.8.0","meta":{"g":"LottieFiles AE 3.1.1","a":"","k":"","d":"","tc":""},"fr":20,"ip":0,"op":192,"w":500,"h":500,"nm":"3D","ddd":0,"assets":[],"layers":[{"ddd":0,"ind":1,"ty":4,"nm":"1 - 1","sr":1,"ks":{"o":{"a":0,"k":100,"ix":11},"r":{"a":0,"k":0,"ix":10},"p":{"a":0,"k":[250,250,0],"ix":2},"a":{"a":0,"k":[0,0,0],"ix":1},"s":{"a":0,"k":[100,100,100],"ix":6}},"ao":0,"shapes":[{"ty":"gr","it":[{"ind":0,"ty":"sh","ix":1,"ks":{"a":1,"k":[{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":0,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-136,-101.625],[13.937,47.187],[-0.125,0.625]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":10,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-155.187,-106.125],[8.406,29.99],[72.146,-18.604]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":15,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-162.081,-109.425],[1.366,31.816],[97.006,-24.219]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":20,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-165.058,-114.517],[-7.786,34.656],[116.506,-29.417]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":25,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-167.317,-122.843],[-17.375,36.417],[126.224,-31.49]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":30,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-163.379,-127.312],[-26.768,39.143],[136.656,-34.08]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":35,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-156.378,-134.406],[-37.807,42.495],[137.547,-34.109]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":40,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-144.802,-140.224],[-47.295,45.271],[138.312,-34.112]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":45,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-130.508,-144.7],[-59.347,48.015],[132.797,-32.084]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":50,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-113.464,-149.091],[-70.689,52.26],[127.364,-30.056]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":60,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-74.125,-154.125],[-94.5,60.75],[108.25,-26]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":65,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-50.125,-154],[-106.25,64.375],[94.75,-23.375]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":70,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-30.75,-152.5],[-116.75,68.875],[81.875,-20.25]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":75,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-14.625,-150],[-124.125,71.625],[67.625,-16.5]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":80,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[0.5,-147.5],[-130.625,74.5],[52.125,-14.875]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":85,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[12.625,-143.875],[-135.5,76.625],[36.125,-9.625]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":90,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[20.125,-141.625],[-139.625,80],[20.25,-6]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":95,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[26.75,-136.875],[-140.25,81.875],[2,-1.125]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":100,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[31.375,-132.125],[-135.75,82.75],[-16.625,4.125]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":105,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[31.375,-129.625],[-129.5,82.5],[-35.75,9.125]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":110,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[31.25,-126.5],[-118.875,80.5],[-55.25,13.5]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":115,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[29,-122],[-107.375,77],[-76.375,20.25]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":120,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[26.125,-118.125],[-93.125,73.375],[-97,27]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":125,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[18.875,-113.375],[-76.75,68.625],[-121.125,31.25]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":130,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[11.875,-110.75],[-60.625,63.75],[-140.5,36.25]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":140,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-5.625,-103.75],[-29.188,54.25],[-181.25,46.125]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":150,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-26.75,-100.75],[-2.063,44.375],[-214,54.125]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":160,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-50.25,-96.5],[15.187,35.875],[-216.25,55.125]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":171,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-80.125,-95.125],[25.312,31.625],[-179.25,45.375]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":182,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-108.375,-92.125],[25.437,29],[-95.625,24.375]],"c":false}]},{"i":{"x":0.99,"y":0.99},"o":{"x":0.167,"y":0},"t":187,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-124.5,-97.375],[23.937,27.937],[-40.375,10.875]],"c":false}]},{"t":191,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-136,-101.625],[13.937,47.187],[-0.125,0.625]],"c":false}]}],"ix":2},"nm":"Path 1","mn":"ADBE Vector Shape - Group","hd":false},{"ty":"st","c":{"a":0,"k":[0.988,0.165,0.506,1],"ix":3},"o":{"a":0,"k":100,"ix":4},"w":{"a":0,"k":1.8,"ix":5},"lc":1,"lj":1,"ml":4,"bm":0,"nm":"Stroke 1","mn":"ADBE Vector Graphic - Stroke","hd":false},{"ty":"fl","c":{"a":0,"k":[0.988,0.165,0.506,1],"ix":4},"o":{"a":0,"k":8,"ix":5},"r":1,"bm":0,"nm":"Fill 1","mn":"ADBE Vector Graphic - Fill","hd":false},{"ty":"tr","p":{"a":0,"k":[0,0],"ix":2},"a":{"a":0,"k":[0,0],"ix":1},"s":{"a":0,"k":[100,100],"ix":3},"r":{"a":0,"k":0,"ix":6},"o":{"a":0,"k":100,"ix":7},"sk":{"a":0,"k":0,"ix":4},"sa":{"a":0,"k":0,"ix":5},"nm":"Transform"}],"nm":"Shape 1","np":3,"cix":2,"bm":0,"ix":1,"mn":"ADBE Vector Group","hd":false}],"ip":0,"op":192,"st":0,"bm":0},{"ddd":0,"ind":2,"ty":4,"nm":"1 - 2","sr":1,"ks":{"o":{"a":0,"k":100,"ix":11},"r":{"a":0,"k":0,"ix":10},"p":{"a":0,"k":[250,250,0],"ix":2},"a":{"a":0,"k":[0,0,0],"ix":1},"s":{"a":0,"k":[100,100,100],"ix":6}},"ao":0,"shapes":[{"ty":"gr","it":[{"ind":0,"ty":"sh","ix":1,"ks":{"a":1,"k":[{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":0,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[151.875,-90.438],[13.75,47.5],[-34.5,171.938]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":10,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[128.625,-81.438],[8.75,30],[-47.75,192.813]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":15,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[116.125,-77.563],[1.875,31.875],[-50.125,204.313]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":20,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[101.625,-73.313],[-7.875,34.625],[-49.375,212.188]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":25,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[87.625,-70.313],[-16.375,37.375],[-45.375,218.688]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":30,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[73.125,-67.563],[-26.875,40.125],[-36.125,224.438]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":35,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[59.375,-64.313],[-38.125,43.125],[-22.375,229.438]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":40,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[43.875,-61.063],[-47.625,45.125],[-5.375,228.688]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":45,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[30.375,-59.563],[-59.375,47.625],[14.375,226.188]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":50,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[14.75,-57.438],[-71.375,51.875],[36.875,219.438]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":60,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-13.75,-56.688],[-94.625,60.375],[79.875,200.438]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":65,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-29.5,-55.938],[-106.875,64.875],[103.875,186.188]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":70,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-42.75,-55.938],[-117.375,69.375],[121.625,173.188]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":75,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-52.875,-58.438],[-125.375,72.375],[132.125,158.188]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":80,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-60.75,-61.438],[-131.5,75.375],[144.25,146.938]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":85,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-65.75,-65.188],[-136.875,78.125],[151.25,136.438]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":90,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-64,-71.188],[-140,80.375],[154,127.313]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":95,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-59.313,-78.375],[-140.875,82.375],[155.125,118.063]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":100,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-48.938,-84.375],[-136.125,82.875],[155.875,112.813]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":105,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-31.188,-92.25],[-130,82.5],[151.875,107.063]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":110,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-8.313,-100],[-119.25,80.5],[146.125,101.563]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":115,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[19.062,-109],[-107,76.75],[139.875,98.813]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":120,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[49.937,-117.5],[-93,73.25],[130.875,98.063]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":125,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[81.062,-123.5],[-77,69.125],[123.125,96.813]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":130,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[107.312,-126],[-61.125,63.625],[113.375,97.688]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":140,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[157.062,-128.5],[-29.625,54.125],[92.25,99.688]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":150,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[177.437,-124.375],[-1.75,44.5],[68.625,106.688]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":160,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[193.937,-119.625],[15.75,35.875],[43.125,117.313]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":171,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[188.437,-109.625],[26.125,31.375],[15.75,132.313]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":182,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[173.937,-99.125],[26.25,29.75],[-11.875,152.438]],"c":true}]},{"i":{"x":0.99,"y":0.99},"o":{"x":0.167,"y":0},"t":187,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[161.312,-93],[24,27.25],[-25.125,164.938]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":191,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[151.875,-90.438],[13.75,47.5],[-34.5,171.938]],"c":true}]},{"t":192,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[162.687,-93.5],[21.5,27.25],[-32.625,169.813]],"c":true}]}],"ix":2},"nm":"Path 1","mn":"ADBE Vector Shape - Group","hd":false},{"ty":"st","c":{"a":0,"k":[0.988,0.165,0.506,1],"ix":3},"o":{"a":0,"k":100,"ix":4},"w":{"a":0,"k":1.8,"ix":5},"lc":1,"lj":1,"ml":4,"bm":0,"nm":"Stroke 1","mn":"ADBE Vector Graphic - Stroke","hd":false},{"ty":"fl","c":{"a":0,"k":[0.988,0.165,0.506,1],"ix":4},"o":{"a":0,"k":8,"ix":5},"r":1,"bm":0,"nm":"Fill 1","mn":"ADBE Vector Graphic - Fill","hd":false},{"ty":"tr","p":{"a":0,"k":[0,0],"ix":2},"a":{"a":0,"k":[0,0],"ix":1},"s":{"a":0,"k":[100,100],"ix":3},"r":{"a":0,"k":0,"ix":6},"o":{"a":0,"k":100,"ix":7},"sk":{"a":0,"k":0,"ix":4},"sa":{"a":0,"k":0,"ix":5},"nm":"Transform"}],"nm":"Shape 1","np":3,"cix":2,"bm":0,"ix":1,"mn":"ADBE Vector Group","hd":false}],"ip":0,"op":192,"st":0,"bm":0},{"ddd":0,"ind":3,"ty":4,"nm":"1 - 3","sr":1,"ks":{"o":{"a":0,"k":100,"ix":11},"r":{"a":0,"k":0,"ix":10},"p":{"a":0,"k":[250,250,0],"ix":2},"a":{"a":0,"k":[0,0,0],"ix":1},"s":{"a":0,"k":[100,100,100],"ix":6}},"ao":0,"shapes":[{"ty":"gr","it":[{"ind":0,"ty":"sh","ix":1,"ks":{"a":1,"k":[{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":0,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-0.25,0.25],[149.75,-89.875],[-137.625,-102.125]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":10,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[71.5,-18.75],[128.25,-81.125],[-156.563,-107.875]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":15,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[97.625,-24.5],[116,-77.75],[-163.063,-110.563]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":20,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[117.375,-29.625],[102.875,-74.625],[-166.063,-115.938]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":25,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[128,-31.875],[88.375,-71],[-168.938,-124.063]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":30,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[138,-34.25],[72.875,-68],[-164.438,-128.938]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":35,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[138.875,-34.5],[59.25,-65.125],[-157.438,-135.313]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":40,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[138.875,-34.5],[46.25,-61.125],[-144.688,-140.313]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":45,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[132.875,-32.25],[31.25,-59.875],[-129.938,-144.063]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":50,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[127.375,-29.75],[16,-57.875],[-112.688,-148.563]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":60,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[108.125,-25.25],[-12.5,-55.875],[-73.938,-154.063]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":65,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[95.125,-23.25],[-29.5,-55.375],[-49.938,-153.813]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":70,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[82.125,-20.375],[-42.625,-56.125],[-30.188,-153.438]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":75,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[68.625,-16.125],[-52.562,-59.25],[-14.25,-150.313]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":80,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[51.875,-15.125],[-60.812,-62],[1,-148.563]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":85,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[36.375,-9.875],[-65.562,-66.125],[12.625,-144.563]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":90,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[20.25,-6],[-64.062,-71.75],[20.5,-142.188]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":95,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[1.75,-0.938],[-58.937,-79],[27.625,-137.688]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":100,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-16.125,4.813],[-48.937,-85],[31.75,-133.063]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":105,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-35.625,9.813],[-30.937,-92.875],[31.75,-130.188]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":110,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-55.875,14.188],[-8.937,-99.75],[31.562,-127]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":115,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-76.375,20.688],[19.063,-109],[28.937,-122.5]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":120,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-97,26.813],[48.938,-117.625],[25.812,-118.5]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":125,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-120.125,31.313],[79.063,-123.625],[18.937,-114.875]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":130,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-140.375,36.563],[107.563,-126.875],[12.437,-111.375]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":140,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-181,46.563],[157.688,-129.75],[-5,-104.375]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":150,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-213.5,53.688],[177.063,-123.5],[-26.625,-101.125]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":160,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-216.375,54.875],[194.313,-119.625],[-51.188,-96.563]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":171,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-178.875,45.125],[189.813,-109.875],[-79.937,-96.188]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":182,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-95.625,23.938],[174.313,-98.875],[-109.187,-92.438]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":187,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-41.375,10.813],[161.938,-93.375],[-126.062,-97.938]],"c":false}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":191,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-0.25,0.25],[149.75,-89.875],[-137.625,-102.125]],"c":false}]},{"t":192,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-8.825,2.813],[161.938,-93.375],[-126.062,-97.938]],"c":false}]}],"ix":2},"nm":"Path 1","mn":"ADBE Vector Shape - Group","hd":false},{"ty":"st","c":{"a":0,"k":[0.988,0.165,0.506,1],"ix":3},"o":{"a":0,"k":100,"ix":4},"w":{"a":0,"k":1.8,"ix":5},"lc":1,"lj":1,"ml":4,"bm":0,"nm":"Stroke 1","mn":"ADBE Vector Graphic - Stroke","hd":false},{"ty":"fl","c":{"a":0,"k":[0.988,0.165,0.506,1],"ix":4},"o":{"a":0,"k":8,"ix":5},"r":1,"bm":0,"nm":"Fill 1","mn":"ADBE Vector Graphic - Fill","hd":false},{"ty":"tr","p":{"a":0,"k":[0,0],"ix":2},"a":{"a":0,"k":[0,0],"ix":1},"s":{"a":0,"k":[100,100],"ix":3},"r":{"a":0,"k":0,"ix":6},"o":{"a":0,"k":100,"ix":7},"sk":{"a":0,"k":0,"ix":4},"sa":{"a":0,"k":0,"ix":5},"nm":"Transform"}],"nm":"Shape 1","np":3,"cix":2,"bm":0,"ix":1,"mn":"ADBE Vector Group","hd":false}],"ip":0,"op":192,"st":0,"bm":0},{"ddd":0,"ind":4,"ty":4,"nm":"1 - 4","sr":1,"ks":{"o":{"a":0,"k":100,"ix":11},"r":{"a":0,"k":0,"ix":10},"p":{"a":0,"k":[250,250,0],"ix":2},"a":{"a":0,"k":[0,0,0],"ix":1},"s":{"a":0,"k":[100,100,100],"ix":6}},"ao":0,"shapes":[{"ty":"gr","it":[{"ind":0,"ty":"sh","ix":1,"ks":{"a":1,"k":[{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":0,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-137.125,-101.125],[-34.625,170.5],[-0.25,0.5]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":10,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-156.375,-107.125],[-47.625,192.75],[72.5,-19]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":15,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-162.5,-109.625],[-50.125,204.375],[97.375,-24.25]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":20,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-165.625,-115.125],[-49.625,213],[117.25,-29.5]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":25,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-168.625,-123.406],[-45,220.063],[127.25,-31.812]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":30,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-164.125,-128.188],[-36.375,224.625],[137.25,-34.125]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":35,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-157.375,-134.969],[-22.5,229.188],[137.75,-33.937]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":40,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-144.625,-140.25],[-5.625,229.25],[138.25,-33.75]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":45,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-130.875,-144.563],[14.438,225.938],[133,-32.062]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":50,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-113.125,-148.875],[36.5,219.625],[127.75,-30.375]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":60,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-73.625,-154],[81.125,200.5],[108.25,-26]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":65,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-50.563,-154.625],[104.563,187.75],[95.188,-23.063]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":70,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-30.5,-153.25],[122,173],[82.125,-20.125]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":75,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-14.188,-150.375],[133.938,160.5],[69.062,-14.438]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":80,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[0.125,-148.5],[145.875,148],[52,-13.75]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":85,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[12.25,-144.5],[152.875,137.75],[36.25,-9.75]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":90,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[20.375,-142.5],[155.875,128.5],[20.5,-5.75]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":95,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[27.5,-136.25],[157.625,119],[2,-0.5]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":100,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[31.625,-132],[156.375,112.5],[-16.5,4.75]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":105,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[31.625,-129.063],[152.563,107.25],[-36.25,9.5]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":110,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[31.625,-126.125],[146.75,102],[-56,14.25]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":115,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[28.625,-122.063],[140.563,99.75],[-76.5,20.5]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":120,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[25.625,-118],[130.375,97.5],[-97,26.75]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":125,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[19,-114.5],[123.375,97.5],[-120.5,31.25]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":130,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[12.375,-111],[113.375,97.5],[-141,36.75]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":140,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-4.875,-104.5],[91.875,99.5],[-181.5,46.75]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":150,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-26.875,-100.5],[69.125,107.5],[-213.75,54]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":160,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-51.375,-96],[42.375,118],[-218.5,55.75]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":171,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-79.852,-95.762],[14.406,134.047],[-179.477,45.758]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":182,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-108.852,-93.071],[-11.277,153.141],[-96.096,24.051]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":187,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-125.988,-98.098],[-24.951,166.321],[-40.673,11.276]],"c":true}]},{"i":{"x":0.833,"y":1},"o":{"x":0.167,"y":0},"t":191,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-137.125,-101.125],[-34.625,170.5],[-0.25,0.5]],"c":true}]},{"t":192,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[-137.125,-101.125],[-34.625,170.5],[-0.25,0.5]],"c":true}]}],"ix":2},"nm":"Path 1","mn":"ADBE Vector Shape - Group","hd":false},{"ty":"st","c":{"a":0,"k":[0.988,0.165,0.506,1],"ix":3},"o":{"a":0,"k":100,"ix":4},"w":{"a":0,"k":1.8,"ix":5},"lc":1,"lj":1,"ml":4,"bm":0,"nm":"Stroke 1","mn":"ADBE Vector Graphic - Stroke","hd":false},{"ty":"fl","c":{"a":0,"k":[0.988,0.165,0.506,1],"ix":4},"o":{"a":0,"k":8,"ix":5},"r":1,"bm":0,"nm":"Fill 1","mn":"ADBE Vector Graphic - Fill","hd":false},{"ty":"tr","p":{"a":0,"k":[0,0],"ix":2},"a":{"a":0,"k":[0,0],"ix":1},"s":{"a":0,"k":[100,100],"ix":3},"r":{"a":0,"k":0,"ix":6},"o":{"a":0,"k":100,"ix":7},"sk":{"a":0,"k":0,"ix":4},"sa":{"a":0,"k":0,"ix":5},"nm":"Transform"}],"nm":"Shape 1","np":3,"cix":2,"bm":0,"ix":1,"mn":"ADBE Vector Group","hd":false},{"ty":"tm","s":{"a":0,"k":0,"ix":1},"e":{"a":0,"k":100,"ix":2},"o":{"a":0,"k":0,"ix":3},"m":1,"ix":2,"nm":"Trim Paths 1","mn":"ADBE Vector Filter - Trim","hd":false}],"ip":0,"op":192,"st":0,"bm":0}],"markers":[]};
+        const select = document.getElementById('characterSelect');
+        const storyTextLeft = document.getElementById('storyTextLeft');
+        const storyTextRight = document.getElementById('storyTextRight');
+        const perspectiveName1 = document.getElementById('perspectiveName1');
+        const animationOverlay = document.getElementById('animationOverlay');
+        const lottieContainer = document.getElementById('lottieContainer');
+
+        let isAnimating = false;
+        let lottieAnimation = null;
+
+        // Initialize Lottie animation on page load
+        function initLottie() {
+            lottieAnimation = lottie.loadAnimation({
+                container: lottieContainer,
+                renderer: 'svg',
+                loop: false,
+                autoplay: false,
+                animationData: animationData
+            });
+        }
+
+        // Wait for page load
+        window.addEventListener('load', initLottie);
+
+        function animateTransition(callback) {
+            if (isAnimating || !lottieAnimation) return;
+            isAnimating = true;
+
+            animationOverlay.classList.add('active');
+            
+            // Reset and play the animation
+            lottieAnimation.goToAndStop(0, true);
+            lottieAnimation.play();
+
+            // Listen for animation complete
+            function onComplete() {
+                lottieAnimation.removeEventListener('complete', onComplete);
+                
+                // Fade out animation overlay
+                animationOverlay.style.opacity = '0';
+                setTimeout(() => {
+                    animationOverlay.classList.remove('active');
+                    animationOverlay.style.opacity = '1';
+                    isAnimating = false;
+                    callback();
+                }, 300);
+            }
+            
+            lottieAnimation.addEventListener('complete', onComplete);
+        }
+
+        const bookSelect = document.getElementById('bookSelect');
+        const bookTitle = document.getElementById('bookTitle');
+
+        let currentBook = 'gatsby';
+
+        function populateCharacters(bookKey) {
+            const book = books[bookKey];
+            const characterKeys = Object.keys(book.characters);
+
+            // Clear current options
+            select.innerHTML = '';
+
+            // Add new options
+            characterKeys.forEach(charKey => {
+                const option = document.createElement('option');
+                option.value = charKey;
+                option.textContent = book.characters[charKey].name;
+                select.appendChild(option);
+            });
+
+            // Update book title
+            bookTitle.textContent = book.title;
+        }
+
+        function updateStory(bookKey, characterKey) {
+            const character = books[bookKey].characters[characterKey];
+
+            // Split the story text into paragraphs
+            const paragraphs = character.text
+                .split('\n\n')
+                .map(p => p.trim())
+                .filter(p => p.length > 0);
+
+            // Split paragraphs between left and right pages (roughly in half)
+            const midPoint = Math.ceil(paragraphs.length / 2);
+            const leftParagraphs = paragraphs.slice(0, midPoint);
+            const rightParagraphs = paragraphs.slice(midPoint);
+
+            // Format left page
+            const leftHTML = leftParagraphs
+                .map(p => `<p>${p}</p>`)
+                .join('');
+
+            // Format right page
+            const rightHTML = rightParagraphs
+                .map(p => `<p>${p}</p>`)
+                .join('');
+
+            storyTextLeft.innerHTML = leftHTML;
+            storyTextRight.innerHTML = rightHTML;
+            perspectiveName1.textContent = character.name;
+        }
+
+        // Handle book selection
+        bookSelect.addEventListener('change', (e) => {
+            currentBook = e.target.value;
+            populateCharacters(currentBook);
+            const firstCharacter = Object.keys(books[currentBook].characters)[0];
+
+            animateTransition(() => {
+                updateStory(currentBook, firstCharacter);
+            });
+        });
+
+        // Handle character selection
+        select.addEventListener('change', (e) => {
+            animateTransition(() => {
+                updateStory(currentBook, e.target.value);
+            });
+        });
+
+        // Initialize with first book and character
+        populateCharacters(currentBook);
+        const initialCharacter = Object.keys(books[currentBook].characters)[0];
+        updateStory(currentBook, initialCharacter);
+    </script>
+</body>
+</html>
